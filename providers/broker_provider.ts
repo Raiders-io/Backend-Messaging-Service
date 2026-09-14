@@ -1,23 +1,26 @@
 import type { ApplicationService } from '@adonisjs/core/types'
-import { consume, Broker } from '@yosone/broker'
+import { consume, Broker, LOGLEVEL } from '@yosone/broker'
 import UserEventsConsumer from '#services/user_events_consumer'
+import type { UserDeletedEvent } from '#types/broker_events'
 import env from '#start/env'
 
 export default class BrokerProvider {
 	constructor(protected app: ApplicationService) {}
 
 	async ready(): Promise<void> {
-		Broker.init(
-			env.get('BROKER_GROUP'),
-			env.get('BROKER_CONSUMER'),
-			env.get('REDIS_URL'),
-		)
+		Broker.init({
+			redisUrl: env.get('REDIS_URL'),
+			group: env.get('BROKER_GROUP'),
+			consumer: env.get('BROKER_CONSUMER'),
+			logLevel: LOGLEVEL.INFO,
+		})
+
 		const consumer = new UserEventsConsumer()
-		//Replace by STREAM.USERS when the borker will provide the STREAM object
+
 		void consume('user.events')
 			.on('user.deleted', async (event) => {
-				//Remove "as" when when the broker will provide interface
-				await consumer.handleUserDeleted(event.payload as { userId: string })
+				const payload = (event as UserDeletedEvent).payload
+				await consumer.handleUserDeleted(payload.userId)
 			})
 			.start()
 	}

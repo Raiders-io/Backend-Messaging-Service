@@ -52,7 +52,10 @@ export default defineConfig({
     () => import('@adonisjs/lucid/database_provider'),
     () => import('@adonisjs/cors/cors_provider'),
     () => import('@adonisjs/auth/auth_provider'),
-	// () => import('#providers/broker_provider'),
+	    {
+		file: () => import('#providers/broker_provider'),
+		environment: ['web'],
+	},
     () => import('#providers/api_provider'),
 	{
       file: () => import('#providers/socket_provider'),
