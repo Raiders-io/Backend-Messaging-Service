@@ -5,23 +5,23 @@ import type { UserDeletedEvent } from '#types/broker_events'
 import env from '#start/env'
 
 export default class BrokerProvider {
-	constructor(protected app: ApplicationService) {}
+  constructor(protected app: ApplicationService) {}
 
-	async ready(): Promise<void> {
-		Broker.init({
-			redisUrl: env.get('BROKER_REDIS_URL'),
-			group: env.get('BROKER_GROUP'),
-			consumer: env.get('BROKER_CONSUMER'),
-			logLevel: LOGLEVEL.INFO,
-		})
+  async ready(): Promise<void> {
+    Broker.init({
+      redisUrl: env.get('BROKER_REDIS_URL'),
+      group: env.get('BROKER_GROUP'),
+      consumer: env.get('BROKER_CONSUMER'),
+      logLevel: LOGLEVEL.INFO,
+    })
 
-		const consumer = new UserEventsConsumer()
+    const consumer = new UserEventsConsumer()
 
-		void consume('user.events')
-			.on('user.deleted', async (event) => {
-				const payload = (event as UserDeletedEvent).payload
-				await consumer.handleUserDeleted(payload.userId)
-			})
-			.start()
-	}
+    void consume('user.events')
+      .on('user.deleted', async (event) => {
+        const payload = (event as UserDeletedEvent).payload
+        await consumer.handleUserDeleted(payload.userId)
+      })
+      .start()
+  }
 }
