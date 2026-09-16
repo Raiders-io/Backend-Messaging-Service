@@ -33,7 +33,7 @@ export default await Env.create(new URL('../', import.meta.url), {
 	DB_DATABASE: Env.schema.string(),
 
 	//Broker
-	REDIS_URL: Env.schema.string(),
+	BROKER_REDIS_URL: Env.schema.string(),
 	BROKER_GROUP: Env.schema.string(),
 	BROKER_CONSUMER: Env.schema.string(),
 })

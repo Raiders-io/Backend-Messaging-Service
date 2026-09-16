@@ -7,7 +7,7 @@ export default class extends BaseSchema {
 	this.schema.createTable(this.tableName, (table) => {
 		table.increments('id')
 		table.integer('conversation_id').unsigned().references('id').inTable('conversations').onDelete('CASCADE')
-		table.integer('user_id').unsigned().notNullable()
+		table.uuid('user_id').notNullable()
 		table.timestamp('joined_at').notNullable()
 	})
 	}

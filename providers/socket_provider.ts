@@ -18,10 +18,10 @@ export default class SocketProvider {
 			const httpServer = server.getNodeServer()
 
 			const io: Server = new Server(httpServer, {
-				cors: { origin: '*' }
+				cors: { origin: '*' }, path: "/api/socket.io",
 			})
 
-			const pubClient: Redis = new Redis({ host: 'redis', port: 6379 })
+			const pubClient: Redis = new Redis({ host: 'messaging-redis', port: 6379 })
 			const subClient: Redis = pubClient.duplicate()
 			io.adapter(createAdapter(pubClient, subClient))
 

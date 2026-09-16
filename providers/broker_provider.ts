@@ -9,7 +9,7 @@ export default class BrokerProvider {
 
 	async ready(): Promise<void> {
 		Broker.init({
-			redisUrl: env.get('REDIS_URL'),
+			redisUrl: env.get('BROKER_REDIS_URL'),
 			group: env.get('BROKER_GROUP'),
 			consumer: env.get('BROKER_CONSUMER'),
 			logLevel: LOGLEVEL.INFO,

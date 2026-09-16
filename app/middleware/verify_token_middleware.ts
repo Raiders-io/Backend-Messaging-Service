@@ -4,7 +4,7 @@ import verifyToken from '#services/verify_token'
 
 declare module '@adonisjs/core/http' {
 	interface HttpContext {
-		userId: number
+		userId: string
 	}
 }
 

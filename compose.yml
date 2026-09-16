@@ -9,17 +9,17 @@ services:
     ports:
       - "3335:3334"
     depends_on:
-      postgres:
+      messaging-postgres:
         condition: service_healthy
-      redis:
+      messaging-redis:
         condition: service_healthy
     networks:
       - backend-messaging
       - api-network   
 
-  postgres:
+  messaging-postgres:
     image: postgres:16-alpine
-    container_name: postgres
+    container_name: messaging-postgres
     restart: always
     environment:
       POSTGRES_USER: ${DB_USER}
@@ -37,9 +37,9 @@ services:
     networks:
       - backend-messaging
 
-  redis:
+  messaging-redis:
     image: redis:7-alpine
-    container_name: redis
+    container_name: messaging-redis
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -51,6 +51,7 @@ services:
 networks:
   backend-messaging:
     driver: bridge
+    internal: true
   api-network:
     external: true  
 
