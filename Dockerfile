@@ -44,4 +44,4 @@ COPY package*.json ./
 RUN npm ci --omit=dev
 
 ENTRYPOINT ["/entrypoint.sh"]
-CMD ["npm", "run", "prod"]
+CMD ["npm", "run", "start"]

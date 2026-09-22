@@ -5,7 +5,7 @@ services:
       - ./.env
     build:
       context: ./.
-      target: dev # production or dev
+      target: production # production or dev
     ports:
       - '3335:3334'
     depends_on:
