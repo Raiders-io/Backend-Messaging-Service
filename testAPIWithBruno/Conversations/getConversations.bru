@@ -1,0 +1,16 @@
+meta {
+  name: getConversations
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{PROTOCOL}}://{{HOST}}:{{PORT}}/api/messaging/conversations
+  body: none
+  auth: inherit
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

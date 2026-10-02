@@ -1,0 +1,67 @@
+meta {
+  name: getAllConversationsMessages
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{PROTOCOL}}://{{HOST}}:{{PORT}}/api/messaging/conversations
+  body: none
+  auth: inherit
+}
+
+script:post-response {
+  const conversations = res.getBody().data;
+  
+  const results = [];
+  
+  for (const conversation of conversations) {
+    const url = `${bru.getEnvVar("PROTOCOL")}://${bru.getEnvVar("HOST")}:${bru.getEnvVar("PORT")}/api/messaging/conversations/${conversation.id}/messages`;
+  
+    const https = require("node:https");
+    const agent = new https.Agent({ rejectUnauthorized: false });
+    const response = await bru.sendRequest({
+      method: "GET",
+      url: url,
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${bru.getEnvVar("API_TOKEN")}`
+      },
+      httpsAgent: agent
+    });
+  
+    if (response.status !== 200) {
+      throw new Error(
+        `Erreur pour la conversation ${conversation.id}: HTTP ${response.status}`
+      );
+    }
+  
+   let messagesResponse = response
+  
+    // Si Bruno retourne le body sous forme de string
+    if (typeof messagesResponse === "string") {
+      messagesResponse = JSON.parse(messagesResponse);
+    }
+    
+    results.push({
+      ...conversation,
+      messages: messagesResponse.data
+    });
+  }
+  
+  const aggregated = {
+    data: results
+  };
+  
+  console.log(JSON.stringify(aggregated, null, 2));
+  
+  bru.setVar(
+    "aggregated_conversations",
+    JSON.stringify(aggregated)
+  );
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}
