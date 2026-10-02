@@ -3,6 +3,9 @@ import Message from '#models/message'
 import Conversation from '#models/conversation'
 import { DateTime } from 'luxon'
 import db from '@adonisjs/lucid/services/db'
+import { setMessageValidator } from '#validators/message'
+import { createConversationValidator, joinConversationValidator } from '#validators/conversation'
+
 
 export default class ChatService {
 
@@ -21,19 +24,11 @@ export default class ChatService {
 			.select('conversation_id')
 		for (const row of rows)
 			socket.join(`conversation:${row.conversation_id}`)
-        socket.on('conversation:create', (data) => this.handleCreate(socket, userId, data))
-        socket.on('conversation:join', (data) => {
-			const parsedData = typeof data === 'string' ? JSON.parse(data) : data
-			const conversationId: number = parsedData.conversationId
-			this.handleJoin(socket, userId, conversationId)
-		})
-        socket.on('message:send', (data) => {
-			console.log('data:', data)
-			const parsedData = typeof data === 'string' ? JSON.parse(data) : data
-			console.log('parsedData:', parsedData)
-			this.handleSend(socket, userId, parsedData)
-		})
-        socket.on('disconnect', () => console.log(`User ${userId} disconnected`))
+
+		socket.on('conversation:create', (data) => this.handleCreate(socket, userId, data))
+		socket.on('conversation:join', (data) => this.handleJoin(socket, userId, data))
+		socket.on('message:send', (data) => this.handleSend(socket, userId, data))
+		socket.on('disconnect', () => console.log(`User ${userId} disconnected`))
 	}
 
 	private async isParticipant(conversationId: number, userId: string): Promise<boolean> {
@@ -49,8 +44,8 @@ export default class ChatService {
 
 	private async handleCreate(socket: Socket, userId: string, data: { participantIds: string[] }) {
 		try {
-			const parsedData = typeof data === 'string' ? JSON.parse(data) : data
-			const allIds = [userId, ...parsedData.participantIds]
+			const payload = await createConversationValidator.validate(data)
+			const allIds = [userId, ...payload.participantIds]
 			const uniqueIds = Array.from(new Set(allIds))
 
 			const existing = await db
@@ -84,32 +79,34 @@ export default class ChatService {
 
 	private async handleJoin(socket: Socket, userId: string, conversationId: number) {
 		try {
-			if (!await this.isParticipant(conversationId, userId)) {
+			const payload = await joinConversationValidator.validate({ conversationId })
+			if (!await this.isParticipant(payload.conversationId, userId)) {
 				socket.emit('error', { message: 'Not a participant' })
 				return
 			}
-			socket.join(`conversation:${conversationId}`)
-			socket.emit('conversation:joined', { conversationId })
+			socket.join(`conversation:${payload.conversationId}`)
+			socket.emit('conversation:joined', { conversationId: payload.conversationId })
 		}
 		catch (error) {
-			console.error('handleCreate error:', error)
+			console.error('handleJoin error:', error)
 			socket.emit('error', { message: 'Internal server error' })
     	}
 	}
 
 	private async handleSend(socket: Socket, userId: string, data: {conversationId: number, content: string}) {
 		try {
-			if (!await this.isParticipant(data.conversationId, userId)) {
+			const payload = await setMessageValidator.validate(data)
+			if (!await this.isParticipant(payload.conversationId, userId)) {
 				socket.emit('error', { message: 'Not a participant' })
 				return
 			}
 			const message = await Message.create({
-				conversationId: data.conversationId,
+				conversationId: payload.conversationId,
 				senderId: userId,
-				content: data.content,
+				content: payload.content,
 			})
 			this.io
-				.to(`conversation:${data.conversationId}`)
+				.to(`conversation:${payload.conversationId}`)
 				.emit('message:received', message)
 		}
 		catch (error) {

@@ -2,6 +2,7 @@ import type { HttpContext } from '@adonisjs/core/http'
 import db from '@adonisjs/lucid/services/db'
 import Conversation from '#models/conversation'
 import Message from '#models/message'
+import { getMessagesValidator } from '#validators/message'
 
 export default class ConversationsController {
 	async index(ctx: HttpContext) {
@@ -39,7 +40,7 @@ export default class ConversationsController {
 
 	async messages(ctx: HttpContext) {
 		const userId = ctx.userId
-		const conversationId = Number(ctx.params.id)
+		const { id: conversationId } = await getMessagesValidator.validate(ctx.params)
 
 		const participant = await db
 			.from('conversation_participants')
