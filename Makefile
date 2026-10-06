@@ -12,11 +12,11 @@ $(NAME):
 
 env:
 	@chmod +x ./setup_env.sh
-	@./start.sh --non-interactive
+	@./setup_env.sh --non-interactive
 
 env-force:
 	@chmod +x ./setup_env.sh
-	@./start.sh --non-interactive --force
+	@./setup_env.sh --non-interactive --force
 
 up:
 	docker compose up -d

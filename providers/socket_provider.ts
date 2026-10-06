@@ -19,7 +19,7 @@ export default class SocketProvider {
 
       const io: Server = new Server(httpServer, {
         cors: { origin: '*' },
-        path: '/api/socket.io',
+        path: '/socket.io',
       })
 
       const pubClient: Redis = new Redis({ host: 'messaging-redis', port: 6379 })
@@ -43,7 +43,9 @@ export default class SocketProvider {
       })
 
       app.container.bindValue('socket.io', io)
+	  console.log('>>> SocketProvider.ready() DONE — Socket.io monté')
     } catch (error) {
+	  console.error('>>> SocketProvider ERROR:', error)
       console.error('Error:', error)
     }
   }

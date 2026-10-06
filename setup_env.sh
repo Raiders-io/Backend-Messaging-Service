@@ -28,7 +28,7 @@ REDIS_URL=redis://redis:6379
 # Message broker (Redis)
 BROKER_GROUP="messaging-service"
 BROKER_CONSUMER="messaging-service-consumer"
-BROKER_REDIS_URL=redis://redis:6380
+BROKER_REDIS_URL=redis://messaging-redis:6379
 
 #Flag
 NON_INTERACTIVE=false

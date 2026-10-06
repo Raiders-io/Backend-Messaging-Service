@@ -5,6 +5,7 @@ import { DateTime } from 'luxon'
 import db from '@adonisjs/lucid/services/db'
 import { setMessageValidator } from '#validators/message'
 import { createConversationValidator, joinConversationValidator } from '#validators/conversation'
+import { activeConnections, socketEvents } from '#metrics/socket_metrics'
 
 
 export default class ChatService {
@@ -17,6 +18,8 @@ export default class ChatService {
 
 	async handle(socket: Socket) {
 		const userId: string = socket.handshake.auth.userId
+		activeConnections.inc()
+
 		socket.join(`user:${userId}`)
 		const rows = await db
 			.from('conversation_participants')
@@ -25,10 +28,22 @@ export default class ChatService {
 		for (const row of rows)
 			socket.join(`conversation:${row.conversation_id}`)
 
-		socket.on('conversation:create', (data) => this.handleCreate(socket, userId, data))
-		socket.on('conversation:join', (data) => this.handleJoin(socket, userId, data))
-		socket.on('message:send', (data) => this.handleSend(socket, userId, data))
-		socket.on('disconnect', () => console.log(`User ${userId} disconnected`))
+		socket.on('conversation:create', (data) => {
+			socketEvents.inc({ event: 'conversation:create' })
+			this.handleCreate(socket, userId, data)
+		})
+		socket.on('conversation:join', (data) => {
+			socketEvents.inc({ event: 'conversation:join' })
+			this.handleJoin(socket, userId, data)
+		})
+		socket.on('message:send', (data) => {
+			socketEvents.inc({ event: 'message:send' })
+			this.handleSend(socket, userId, data)
+		})
+		socket.on('disconnect', () => {
+			activeConnections.dec()
+			console.log(`User ${userId} disconnected`)
+		})
 	}
 
 	private async isParticipant(conversationId: number, userId: string): Promise<boolean> {
