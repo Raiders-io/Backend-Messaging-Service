@@ -41,7 +41,6 @@ export default class SocketProvider {
       io.on('connection', (socket: Socket): void => {
         chatService.handle(socket)
       })
-
       app.container.bindValue('socket.io', io)
     } catch (error) {
       console.error('Error:', error)
