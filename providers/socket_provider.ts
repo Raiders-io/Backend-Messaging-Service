@@ -43,9 +43,7 @@ export default class SocketProvider {
       })
 
       app.container.bindValue('socket.io', io)
-	  console.log('>>> SocketProvider.ready() DONE — Socket.io monté')
     } catch (error) {
-	  console.error('>>> SocketProvider ERROR:', error)
       console.error('Error:', error)
     }
   }
