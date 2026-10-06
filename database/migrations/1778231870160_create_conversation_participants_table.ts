@@ -1,7 +1,7 @@
 import { BaseSchema } from '@adonisjs/lucid/schema'
 
 export default class extends BaseSchema {
-	protected tableName = 'conversation_participants'
+  protected tableName = 'conversation_participants'
 
 	async up() {
 	this.schema.createTable(this.tableName, (table) => {
@@ -12,7 +12,7 @@ export default class extends BaseSchema {
 	})
 	}
 
-	async down() {
-	this.schema.dropTable(this.tableName)
-	}
+  async down() {
+    this.schema.dropTable(this.tableName)
+  }
 }

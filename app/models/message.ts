@@ -4,24 +4,24 @@ import type { BelongsTo } from '@adonisjs/lucid/types/relations'
 import Conversation from '#models/conversation'
 
 export default class Message extends BaseModel {
-	@column({ isPrimary: true })
-	declare id: number
+  @column({ isPrimary: true })
+  declare id: number
 
-	@column()
-	declare conversationId: number
+  @column()
+  declare conversationId: number
 
-	@column()
-	declare senderId: string
+  @column()
+  declare senderId: string
 
-	@column()
-	declare content: string
+  @column()
+  declare content: string
 
-	@column()
-	declare readAt: DateTime | null
+  @column()
+  declare readAt: DateTime | null
 
-	@column.dateTime({ autoCreate: true })
-	declare createdAt: DateTime
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
 
-	@belongsTo(() => Conversation)
-	declare conversation: BelongsTo<typeof Conversation>
+  @belongsTo(() => Conversation)
+  declare conversation: BelongsTo<typeof Conversation>
 }
