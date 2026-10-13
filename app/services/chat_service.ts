@@ -42,13 +42,10 @@ export default class ChatService {
 		})
 		socket.on('disconnect', () => {
 			activeConnections.dec()
-			console.log(`User ${userId} disconnected`)
 		})
 	}
 
 	private async isParticipant(conversationId: number, userId: string): Promise<boolean> {
-		console.log('conversationId:', conversationId, 'type:', typeof conversationId)
-		console.log('userId:', userId, 'type:', typeof userId)
 		const participant = await db
 			.from('conversation_participants')
 			.where('conversation_id', conversationId)
