@@ -15,6 +15,11 @@ For detailed documentation :
 
 - Architecture : [arch.md](Arch/arch.md)
 - Database schema : [database.md](Arch/database.md)
+- API DOC : [API.md](Arch/API.md)
+
+### AI usage
+
+In this project AI was used to get familiar with the AdonisJS environment, improve the code syntax and support the thinking behind the architectural design of the WebSocket implementation.
 
 ## Features
 

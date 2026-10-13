@@ -89,9 +89,9 @@ export default class ChatService {
 		}
 	}
 
-	private async handleJoin(socket: Socket, userId: string, conversationId: number) {
+	private async handleJoin(socket: Socket, userId: string, data: { conversationId: number }) {
 		try {
-			const payload = await joinConversationValidator.validate({ conversationId })
+			const payload = await joinConversationValidator.validate(data)
 			if (!await this.isParticipant(payload.conversationId, userId)) {
 				socket.emit('error', { message: 'Not a participant' })
 				return
@@ -102,7 +102,7 @@ export default class ChatService {
 		catch (error) {
 			console.error('handleJoin error:', error)
 			socket.emit('error', { message: 'Internal server error' })
-    	}
+		}
 	}
 
 	private async handleSend(socket: Socket, userId: string, data: {conversationId: number, content: string}) {
@@ -122,7 +122,7 @@ export default class ChatService {
 				.emit('message:received', message)
 		}
 		catch (error) {
-			console.error('handleCreate error:', error)
+			console.error('handleSend error:', error)
 			socket.emit('error', { message: 'Internal server error' })
     	}
 	}
