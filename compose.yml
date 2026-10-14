@@ -1,5 +1,6 @@
 services:
   messaging-service:
+    image: messaging-service:local
     container_name: messaging-service
     env_file:
       - ./.env

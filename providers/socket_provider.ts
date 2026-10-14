@@ -19,7 +19,7 @@ export default class SocketProvider {
 
       const io: Server = new Server(httpServer, {
         cors: { origin: '*' },
-        path: '/socket.io',
+        path: '/api/socket.io',
       })
 
       const pubClient: Redis = new Redis({ host: 'messaging-redis', port: 6379 })
