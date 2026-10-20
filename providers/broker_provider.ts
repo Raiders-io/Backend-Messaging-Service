@@ -24,4 +24,8 @@ export default class BrokerProvider {
       })
       .start()
   }
+
+  async shutdown() {
+    await Broker.shutdown()
+  }
 }
