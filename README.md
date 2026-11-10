@@ -1,5 +1,9 @@
 # Messaging Service
 
+## Context
+
+_This project has been created as part of the 42 curriculum by halnuma._
+
 This project is a service for the [Transcendence](https://github.com/Raiders-io/Transcendence) project. It handles conversations and real-time messaging between users.
 
 It exposes two levels :
