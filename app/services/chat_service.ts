@@ -1,4 +1,4 @@
-import { Server, Socket } from 'socket.io'
+import { type Server, type Socket } from 'socket.io'
 import Message from '#models/message'
 import Conversation from '#models/conversation'
 import { DateTime } from 'luxon'

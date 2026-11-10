@@ -1,4 +1,4 @@
-import { Server, Socket } from 'socket.io'
+import { Server, type Socket } from 'socket.io'
 import { Redis } from 'ioredis'
 import { createAdapter } from '@socket.io/redis-adapter'
 import app from '@adonisjs/core/services/app'
