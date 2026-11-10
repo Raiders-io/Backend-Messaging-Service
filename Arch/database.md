@@ -2,7 +2,6 @@
 
 Schema representing the database.
 
-
 ```mermaid
 erDiagram
     conversations ||--o{ conversation_participants : "has"

@@ -7,9 +7,7 @@ It exposes two levels :
   history.
 - WebSocket : create/join conversations and send messages
 
-
 ## Socket connection and authentication
-
 
 ```mermaid
 sequenceDiagram
