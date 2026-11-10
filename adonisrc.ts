@@ -61,7 +61,7 @@ export default defineConfig({
       file: () => import('#providers/socket_provider'),
       environment: ['web'],
     },
-    () => import('@julr/adonisjs-prometheus/prometheus_provider')
+    () => import('@julr/adonisjs-prometheus/prometheus_provider'),
   ],
 
   /*

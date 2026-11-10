@@ -8,7 +8,6 @@ It exposes two levels :
   history.
 - `WebSocket` : create/join conversations and send messages
 
-
 ## Documentation
 
 For detailed documentation :

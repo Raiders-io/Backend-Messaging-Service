@@ -43,7 +43,6 @@ Returns a block of 30 messages for a conversation. Without `before`: returns the
 }
 ```
 
-
 ## WebSocket
 
 ### Client -> Server events
@@ -57,6 +56,7 @@ Events the client emits to the server.
 | `message:send`        | `{ conversationId: number, content: string }` | Persists the message and broadcasts `message:received` to every participant.              |
 
 ---
+
 ### Server -> Client events
 
 Events the server emits to the client.
@@ -67,4 +67,3 @@ Events the server emits to the client.
 | `conversation:joined`  | `{ conversationId: number }` | A `conversation:join` success (sent to the joiner).                |
 | `message:received`     | `Message`                    | A message is sent to the conversation (broadcast to the room).     |
 | `error`                | `{ message: string }`        | Any handler fails (validation, not a participant, internal error). |
-

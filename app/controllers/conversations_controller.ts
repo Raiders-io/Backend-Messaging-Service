@@ -5,61 +5,59 @@ import Message from '#models/message'
 import { getMessagesValidator } from '#validators/message'
 
 export default class ConversationsController {
-	async index(ctx: HttpContext) {
-	const userId = ctx.userId
+  async index(ctx: HttpContext) {
+    const userId = ctx.userId
 
-	const rows = await db
-		.from('conversation_participants')
-		.where('user_id', userId)
-		.select('conversation_id')
+    const rows = await db
+      .from('conversation_participants')
+      .where('user_id', userId)
+      .select('conversation_id')
 
-	const conversationIds = rows.map((r) => r.conversation_id)
-	if (conversationIds.length === 0) return ctx.response.ok({ data: [] })
+    const conversationIds = rows.map((r) => r.conversation_id)
+    if (conversationIds.length === 0) return ctx.response.ok({ data: [] })
 
-	const conversations = await Conversation.query()
-		.whereIn('id', conversationIds)
-		.orderBy('updated_at', 'desc')
+    const conversations = await Conversation.query()
+      .whereIn('id', conversationIds)
+      .orderBy('updated_at', 'desc')
 
-	const participants = await db
-		.from('conversation_participants')
-		.whereIn('conversation_id', conversationIds)
-		.select('conversation_id', 'user_id')
+    const participants = await db
+      .from('conversation_participants')
+      .whereIn('conversation_id', conversationIds)
+      .select('conversation_id', 'user_id')
 
-	const data = conversations.map((c) => ({
-		id: c.id,
-		participantIds: participants.filter((p) => p.conversation_id === c.id).map((p) => p.user_id),
-		createdAt: c.createdAt,
-		updatedAt: c.updatedAt,
-	}))
+    const data = conversations.map((c) => ({
+      id: c.id,
+      participantIds: participants.filter((p) => p.conversation_id === c.id).map((p) => p.user_id),
+      createdAt: c.createdAt,
+      updatedAt: c.updatedAt,
+    }))
 
-	return ctx.response.ok({ data })
-	}
+    return ctx.response.ok({ data })
+  }
 
-	async messages(ctx: HttpContext) {
-		const userId = ctx.userId
-		const { id: conversationId } = await getMessagesValidator.validate(ctx.params)
+  async messages(ctx: HttpContext) {
+    const userId = ctx.userId
+    const { id: conversationId } = await getMessagesValidator.validate(ctx.params)
 
-		const participant = await db
-			.from('conversation_participants')
-			.where('conversation_id', conversationId)
-			.where('user_id', userId)
-			.first()
+    const participant = await db
+      .from('conversation_participants')
+      .where('conversation_id', conversationId)
+      .where('user_id', userId)
+      .first()
 
-		if (!participant)
-			return ctx.response.forbidden({ message: 'Not a participant' })
+    if (!participant) return ctx.response.forbidden({ message: 'Not a participant' })
 
-		const PAGE_SIZE = 30
-		const before = ctx.request.input('before')
+    const PAGE_SIZE = 30
+    const before = ctx.request.input('before')
 
-		const query = Message.query()
-			.where('conversation_id', conversationId)
-			.orderBy('id', 'desc')
-			.limit(PAGE_SIZE)
+    const query = Message.query()
+      .where('conversation_id', conversationId)
+      .orderBy('id', 'desc')
+      .limit(PAGE_SIZE)
 
-		if (before)
-			query.where('id', '<', Number(before))
+    if (before) query.where('id', '<', Number(before))
 
-		const messages = await query
-		return ctx.response.ok({ data: messages.reverse() })
-	}
+    const messages = await query
+    return ctx.response.ok({ data: messages.reverse() })
+  }
 }

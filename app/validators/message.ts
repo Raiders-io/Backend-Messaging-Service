@@ -1,10 +1,10 @@
 import vine from '@vinejs/vine'
 
 export const getMessagesValidator = vine.create({
-	id: vine.number().positive(),
+  id: vine.number().positive(),
 })
 
 export const setMessageValidator = vine.create({
-	conversationId: vine.number().positive(),
-	content: vine.string().trim().minLength(1).maxLength(2000),
+  conversationId: vine.number().positive(),
+  content: vine.string().trim().minLength(1).maxLength(2000),
 })
