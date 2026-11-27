@@ -8,7 +8,7 @@ services:
       context: ./.
       target: production # production or dev
     ports:
-      - '3335:3334'
+      - "3335:3334"
     depends_on:
       messaging-postgres:
         condition: service_healthy
@@ -19,21 +19,22 @@ services:
       - api-network
 
   messaging-postgres:
-    image: postgres:16-alpine
+    image: postgres:18.4-alpine3.23
     container_name: messaging-postgres
     restart: always
     environment:
       POSTGRES_USER: ${DB_USER}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
       POSTGRES_DB: ${DB_DATABASE}
-    ports:
-      - '5432:5432'
+    # ports:
+    #   - "5432:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - postgres_data:/var/lib/postgresql/18/docker
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U ${DB_USER} -d ${DB_DATABASE}']
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_DATABASE}"]
       interval: 5s
       timeout: 5s
+      start_period: 5s
       retries: 10
     networks:
       - backend-messaging
@@ -42,7 +43,7 @@ services:
     image: redis:7-alpine
     container_name: messaging-redis
     healthcheck:
-      test: ['CMD', 'redis-cli', 'ping']
+      test: ["CMD", "redis-cli", "ping"]
       interval: 5s
       timeout: 5s
       retries: 10
