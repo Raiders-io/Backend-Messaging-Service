@@ -1,4 +1,4 @@
-.PHONY: all up down down-v env env-force status stop-all clean clean-vol reset re
+.PHONY: all up down down-v env env-force status stop-all clean clean-vol reset re network
 NO_DIR = --no-print-directory
 MAKE := $(MAKE) $(NO_DIR)
 NAME = MessagingService
@@ -24,8 +24,8 @@ build: env
 
 network:
 	@printf '$(INFO)==> Ensuring network $(NETWORK)$(RESET)\n'
-	@docker network create --internal api-network || true
-	@docker network create --internal monitoring-network || true
+	@docker network inspect api-network >/dev/null 2>&1 || docker network create --internal api-network
+	@docker network inspect monitoring-network >/dev/null 2>&1 || docker network create --internal monitoring-network
 
 env:
 	@printf '$(INFO)==> Generating .env with $(ENV_FILE_SCRIPT)$(RESET)\n'
@@ -37,11 +37,15 @@ env-force:
 	@chmod +x $(ENV_FILE_SCRIPT)
 	@$(ENV_FILE_SCRIPT) --non-interactive --force
 
-up:
+up: network env
 	@printf '$(INFO)==> Starting services$(RESET)\n'
 	@$(COMPOSE) up -d
 
 down:
+	@printf '$(INFO)==> Stopping containers$(RESET)\n'
+	@$(COMPOSE) down --remove-orphans
+
+down-v:
 	@printf '$(INFO)==> Stopping containers and removing volumes$(RESET)\n'
 	@$(COMPOSE) down -v --remove-orphans
 
