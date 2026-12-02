@@ -1,7 +1,7 @@
 import vine from '@vinejs/vine'
 
 export const createConversationValidator = vine.create({
-  participantIds: vine.array(vine.string().uuid()).minLength(1),
+  participantIds: vine.array(vine.string().uuid()).fixedLength(1),
 })
 
 export const joinConversationValidator = vine.create({

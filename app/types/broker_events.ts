@@ -6,7 +6,7 @@ export interface ApiEvent<T> {
 export interface UserDeletedEvent extends ApiEvent<{
   userId: string
 }> {
-  type: 'user.deleted'
+  type: 'auth.user.deleted'
 }
 
 export type UserEvent = UserDeletedEvent
