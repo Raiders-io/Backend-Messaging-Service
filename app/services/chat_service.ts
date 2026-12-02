@@ -18,13 +18,6 @@ export default class ChatService {
     const userId: string = socket.handshake.auth.userId
     activeConnections.inc()
 
-    socket.join(`user:${userId}`)
-    const rows = await db
-      .from('conversation_participants')
-      .where('user_id', userId)
-      .select('conversation_id')
-    for (const row of rows) socket.join(`conversation:${row.conversation_id}`)
-
     socket.on('conversation:create', (data) => {
       socketEvents.inc({ event: 'conversation:create' })
       this.handleCreate(socket, userId, data)
@@ -40,6 +33,13 @@ export default class ChatService {
     socket.on('disconnect', () => {
       activeConnections.dec()
     })
+
+    socket.join(`user:${userId}`)
+    const rows = await db
+      .from('conversation_participants')
+      .where('user_id', userId)
+      .select('conversation_id')
+    for (const row of rows) socket.join(`conversation:${row.conversation_id}`)
   }
 
   private async isParticipant(conversationId: number, userId: string): Promise<boolean> {
@@ -54,6 +54,10 @@ export default class ChatService {
   private async handleCreate(socket: Socket, userId: string, data: { participantIds: string[] }) {
     try {
       const payload = await createConversationValidator.validate(data)
+      if (payload.participantIds[0] === userId) {
+        socket.emit('error', { message: 'Cannot start a conversation with yourself' })
+        return
+      }
       const allIds = [userId, ...payload.participantIds]
       const uniqueIds = Array.from(new Set(allIds))
 
@@ -77,8 +81,9 @@ export default class ChatService {
         await db.table('conversation_participants').insert(participants)
       }
 
-      socket.join(`conversation:${conversationId}`)
-      socket.emit('conversation:created', { conversationId })
+      const userRooms = uniqueIds.map((id) => `user:${id}`)
+      this.io.in(userRooms).socketsJoin(`conversation:${conversationId}`)
+      this.io.to(userRooms).emit('conversation:created', { conversationId })
     } catch (error) {
       console.error('handleCreate error:', error)
       socket.emit('error', { message: 'Internal server error' })
@@ -116,6 +121,10 @@ export default class ChatService {
         senderId: userId,
         content: payload.content,
       })
+      await db
+        .from('conversations')
+        .where('id', payload.conversationId)
+        .update({ updated_at: DateTime.now().toISO() })
       this.io.to(`conversation:${payload.conversationId}`).emit('message:received', message)
     } catch (error) {
       console.error('handleSend error:', error)

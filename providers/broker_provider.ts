@@ -17,8 +17,8 @@ export default class BrokerProvider {
 
     const consumer = new UserEventsConsumer()
 
-    void consume('user.events')
-      .on('user.deleted', async (event) => {
+    void consume('auth.events')
+      .on('auth.user.deleted', async (event) => {
         const payload = (event as UserDeletedEvent).payload
         await consumer.handleUserDeleted(payload.userId)
       })

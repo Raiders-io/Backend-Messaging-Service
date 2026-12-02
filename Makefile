@@ -6,7 +6,7 @@ NAME = MessagingService
 all:
 	@$(MAKE) $(NAME)
 
-$(NAME):
+$(NAME): env
 	docker network create --internal api-network || true
 	docker compose up -d --build --force-recreate --remove-orphans
 
