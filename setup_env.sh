@@ -20,7 +20,7 @@ DB_PORT=5432
 DB_USER=postgres
 DB_PASSWORD=$(openssl rand -base64 32 | tr -dc '[:alnum:]' | head -c 32)
 DB_DATABASE=messaging_service_db
-AUTH_SERVICE_URL=http://auth-service:3333
+AUTH_SERVICE_URL=http://auth-api:3333
 
 REDIS_HOST=redis
 REDIS_URL=redis://redis:6379

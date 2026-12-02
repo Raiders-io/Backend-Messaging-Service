@@ -28,7 +28,7 @@ In this project AI was used to get familiar with the AdonisJS environment, impro
 
 - Real-time messaging with WebSocket (Socket.io)
 - Message history and conversation listing with API
-- Token verification with auth-service
+- Token verification with auth-api
 - Cleanup: when a user is deleted, conversations left with no participant are removed, via the event broker
 
 ## Installation
@@ -51,7 +51,7 @@ chmod +x ./setup_env.sh && ./setup_env.sh
 
 ### Docker network
 
-The service communicates with the other services (the API gateway, the auth-service) through a shared external network, `api-network`. It must exist before starting the service.
+The service communicates with the other services (the API gateway, the auth-api) through a shared external network, `api-network`. It must exist before starting the service.
 
 To create this network if you are using only this repository, you will need to execute this command :
 

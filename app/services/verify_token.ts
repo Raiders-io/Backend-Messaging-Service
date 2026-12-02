@@ -1,4 +1,4 @@
-const AUTH_SERVICE_URL = process.env.AUTH_SERVICE_URL || 'http://auth-service:3333'
+const AUTH_SERVICE_URL = process.env.AUTH_SERVICE_URL || 'http://auth-api:3333'
 
 export default async function verifyToken(token: string): Promise<string | null> {
   const controller = new AbortController()
