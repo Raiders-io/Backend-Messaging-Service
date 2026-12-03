@@ -50,6 +50,12 @@ down-v:
 	@printf '$(INFO)==> Stopping containers and removing volumes$(RESET)\n'
 	@$(COMPOSE) down -v --remove-orphans
 
+list:
+	@printf '$(INFO)==> Project images$(RESET)\n'
+	@$(COMPOSE) images
+	@printf '$(INFO)==> Project containers$(RESET)\n'
+	@$(COMPOSE) ps -a
+
 status:
 	@docker image ls
 	@docker ps -a
