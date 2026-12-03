@@ -16,7 +16,7 @@ RESET = \033[0m
 all:
 	@$(MAKE) $(NAME)
 
-$(NAME): network env
+$(NAME):
 	@$(MAKE) up
 
 build: env
