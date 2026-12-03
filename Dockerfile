@@ -15,12 +15,12 @@ RUN npm ci
 FROM deps AS dev
 ENV NODE_ENV=development
 
-COPY ./startup.sh /
-RUN chmod +x /startup.sh
+COPY ./entrypoint.sh /
+RUN chmod +x /entrypoint.sh
 
 COPY . .
 
-ENTRYPOINT ["/startup.sh"]
+ENTRYPOINT ["/entrypoint.sh"]
 CMD ["npm", "run", "dev"]
 
 # ----------------------------
@@ -37,8 +37,9 @@ RUN npm ci --omit=dev
 # ----------------------------
 # Stage : Production runtime
 # ----------------------------
-FROM base AS production
-# FROM dhi.io/node:24-alpine AS production
+# FROM base AS production
+FROM dhi.io/node:24-alpine AS production
+
 ENV NODE_ENV=production
 
 COPY --from=build /app/build ./
