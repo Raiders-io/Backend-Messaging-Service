@@ -4,6 +4,7 @@ MAKE := $(MAKE) $(NO_DIR)
 NAME = MessagingService
 
 COMPOSE_FILE = ./compose.yml
+PROJECT ?= messaging-api
 ENV_FILE_SCRIPT = ./setup_env.sh
 COMPOSE := docker compose -f $(COMPOSE_FILE) -p $(PROJECT)
 BUILT_IMAGES := messaging-api:local
