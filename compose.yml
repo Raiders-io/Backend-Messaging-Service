@@ -6,7 +6,7 @@ services:
       context: ./.
       target: production # production or dev
     environment:
-      - PORT=3333
+      - PORT=${PORT:?}
       - HOST=${HOST:?}
       - LOG_LEVEL=${LOG_LEVEL:?}
       - APP_KEY=${APP_KEY:?}
@@ -22,7 +22,7 @@ services:
       - BROKER_GROUP=${BROKER_GROUP:?}
       - BROKER_CONSUMER=${BROKER_CONSUMER:?}
     ports:
-      - "3335:3334"
+      - "3334:${PORT:?}"
     depends_on:
       messaging-postgres:
         condition: service_healthy
